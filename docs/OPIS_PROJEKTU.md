@@ -291,10 +291,10 @@ app/src/
 ├── main/java/com/example/premierleagueapp/
 │   ├── ui/
 │   │   ├── theme/            motyw z Figmy
-│   │   ├── components/       wspólne: wiersz meczu, wiersz tabeli, chip wieku danych
+│   │   ├── components/       wspólne: wiersz meczu, chip wieku danych, ekran błędu, szkielety, znaczek drużyny
 │   │   ├── navigation/       NavHost, trasy, NavigationBar
 │   │   ├── start/            StartScreen, StartViewModel, StartUiState
-│   │   ├── standings/        StandingsScreen, StandingsViewModel, StandingsUiState
+│   │   ├── standings/        StandingsScreen, StandingsViewModel, StandingsUiState, StandingsTable (wiersz tabeli – użyje go też Start)
 │   │   ├── matches/          MatchesScreen, MatchesViewModel, MatchesUiState
 │   │   └── memories/         lista, edytor, szczegóły + ViewModele
 │   ├── domain/
@@ -608,8 +608,9 @@ Kopia danych meczu jest zapisywana raz, przy tworzeniu wpisu, i później się n
 5. Mappery DTO → model domenowy. Odpowiedź tabeli zawiera wszystkie trzy warianty (`StandingType`) naraz – jedno zapytanie obsługuje cały przełącznik.
 6. `Default…Repository` implementujące te same interfejsy co fake'i oraz moduł Hilt wariantu `prod`.
 7. Zmapować błędy sieci i HTTP (w tym 429 – przekroczony limit) na błąd zrozumiały dla ViewModelu.
+8. Herby klubów: `TeamBadge` wczytuje obraz z `Team.crestUrl` przez Coil (biblioteka dodana w etapie 7a); gdy herbu nie ma, zostaje kółko ze skrótem TLA.
 
-**Efekt / kryterium ukończenia:** wariant `prod` pokazuje prawdziwe dane, a w ekranach i ViewModelach nie zmienia się ani jedna linia. Wariant `mock` nadal działa i można go zainstalować obok.
+**Efekt / kryterium ukończenia:** wariant `prod` pokazuje prawdziwe dane, a w ekranach i ViewModelach nie zmienia się ani jedna linia (jedyna zmiana w UI to herby we wspólnym komponencie `TeamBadge`). Wariant `mock` nadal działa i można go zainstalować obok.
 
 ---
 
@@ -678,7 +679,7 @@ Niespójności i luki zauważone w dokumentacji, rozstrzygnięte 13 listopada 20
 |---|---|---|---|
 | 1 | README podawało status „Etap 0”, choć praca toczy się na `feature/E1` | Status w README jest aktualizowany przy zamknięciu każdego etapu | README, każdy etap |
 | 2 | README numerowało plan 0–6, PDF 0–10 (z 7a/7b) | Obowiązuje numeracja z PDF; README dostosowane | README, nazwy gałęzi |
-| 3 | `StandingsUiState.Error` miał `cachedRows`, a opis Diagramu B mówił, że `Error` występuje tylko przy pustym cache | Błąd odświeżenia przy istniejących danych to jednorazowe zdarzenie obok stanu `Content`; `Error(message)` oznacza wyłącznie pusty ekran błędu | Rozdział 4.4, etapy 3–5 |
+| 3 | `StandingsUiState.Error` miał `cachedRows`, a opis Diagramu B mówił, że `Error` występuje tylko przy pustym cache | Błąd odświeżenia przy istniejących danych to jednorazowe zdarzenie obok stanu `Content`; `Error(reason)` oznacza wyłącznie pusty ekran błędu | Rozdział 4.4, etapy 3–5 |
 | 4 | Szablonowy motyw ma `dynamicColor = true`, co na Androidzie 12+ zastępuje paletę z Figmy | Kolory dynamiczne wyłączone; zawsze paleta z Figmy | Etap 1 |
 | 5 | Dokumentacja nie określa, co wspomnienie przechowuje o meczu | Wpis zapisuje identyfikator meczu i niezmienną kopię jego danych | Etap 6 |
 | 6 | `applicationId` to szablonowe `com.example.premierleagueapp` | Zostaje bez zmian; wariant mock dostaje przyrostek `.mock` | Etap 2 |
@@ -689,4 +690,4 @@ Niespójności i luki zauważone w dokumentacji, rozstrzygnięte 13 listopada 20
 | 11 | §4.4 przewidywał `Error(message: String)` i `RefreshFailed(message: String)`, czyli tekst składany w ViewModelu | Stany i zdarzenia niosą `RefreshException.Reason`; tekst wybiera ekran z `strings.xml` (`RefreshErrorText.kt`). ViewModel nie zależy od zasobów Androida i łatwo go testować | Etapy 3–5 |
 | 12 | Makieta Tabeli ma podtytuł „Tabela • sezon 2026/27”, a sezon jest w `CompetitionRepository` | `StandingsViewModel` obserwuje też `CompetitionRepository` i przy starcie odświeża je z `force = false`; błąd tego odświeżenia jest ignorowany, a bez danych podtytuł to samo „Tabela” | Etap 3 |
 
-Decyzje 3 i 11 są jedynymi odstępstwami od PDF i §4.4 (Diagram B) – przy okazji aktualizacji dokumentacji warto poprawić tam kształt `StandingsUiState`.
+Decyzje 3, 11 i 12 to odstępstwa od Diagramu B w PDF (decyzja 12 dodaje pole `season` i drugie repozytorium) – przy okazji aktualizacji PDF warto poprawić tam kształt `StandingsUiState`.
