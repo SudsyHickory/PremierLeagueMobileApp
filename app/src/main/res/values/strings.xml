@@ -14,7 +14,6 @@
     <string name="memories_subtitle">Dziennik kibica</string>
 
     <string name="placeholder_start">Tu pojawi się podsumowanie ligi: ostatnie wyniki, najbliższe mecze i top 5 tabeli.</string>
-    <string name="placeholder_matches">Tu pojawi się terminarz i wyniki kolejki.</string>
     <string name="placeholder_memories">Tu pojawią się Twoje wspomnienia z meczów.</string>
 
     <!-- Wspólne: odświeżanie, wiek danych, błędy -->
@@ -55,4 +54,17 @@
     <string name="zone_champions_league">Liga Mistrzów</string>
     <string name="zone_europa_league">Liga Europy</string>
     <string name="zone_relegation">Spadek</string>
+
+    <!-- Mecze -->
+    <string name="matches_subtitle_season">Mecze • sezon %1$d/%2$02d</string>
+    <string name="matchday_title">Kolejka %1$d</string>
+    <string name="matchday_dates_status">%1$s • %2$s</string>
+    <string name="matchday_status_upcoming">zaplanowana</string>
+    <string name="matchday_status_in_progress">w trakcie</string>
+    <string name="matchday_status_finished">zakończona</string>
+    <string name="matchday_previous">Poprzednia kolejka</string>
+    <string name="matchday_next">Następna kolejka</string>
+    <string name="matchday_empty">Brak meczów w tej kolejce</string>
+    <string name="match_score">%1$d : %2$d</string>
+    <string name="match_postponed">przeł.</string>
 </resources>

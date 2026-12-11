@@ -44,7 +44,9 @@ class NavigationTest {
 
         tab("Mecze").performClick()
         tab("Mecze").assertIsSelected()
-        composeRule.onNodeWithText("Tu pojawi się terminarz i wyniki kolejki.").assertIsDisplayed()
+        // Fake meczów i ligi też startują puste – po pobraniu widać bieżącą kolejkę z makiety.
+        composeRule.waitUntilAtLeastOneExists(hasText("Kolejka 8"), timeoutMillis = 5_000)
+        composeRule.onNodeWithText("SOBOTA, 3 PAŹDZIERNIKA").assertIsDisplayed()
 
         tab("Kibic").performClick()
         tab("Kibic").assertIsSelected()

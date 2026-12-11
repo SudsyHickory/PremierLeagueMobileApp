@@ -3,6 +3,7 @@ package com.example.premierleagueapp.ui.standings
 import com.example.premierleagueapp.domain.model.RefreshException
 import com.example.premierleagueapp.domain.model.StandingRow
 import com.example.premierleagueapp.domain.model.StandingType
+import com.example.premierleagueapp.ui.components.Season
 import java.time.Instant
 
 /**
@@ -29,9 +30,6 @@ sealed interface StandingsUiState {
 
     data class Error(val reason: RefreshException.Reason) : StandingsUiState
 }
-
-/** Sezon w postaci potrzebnej ekranowi, np. 2026/27. */
-data class Season(val startYear: Int, val endYear: Int)
 
 /** Jednorazowe zdarzenia ekranu Tabela. */
 sealed interface StandingsEvent {

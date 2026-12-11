@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.example.premierleagueapp.domain.model.RefreshException
 import com.example.premierleagueapp.domain.model.StandingType
+import com.example.premierleagueapp.ui.components.Season
 import com.example.premierleagueapp.ui.theme.PremierLeagueAppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
