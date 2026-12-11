@@ -7,6 +7,7 @@ import com.example.premierleagueapp.domain.model.RefreshException
 import com.example.premierleagueapp.domain.model.StandingType
 import com.example.premierleagueapp.domain.repository.CompetitionRepository
 import com.example.premierleagueapp.domain.repository.StandingsRepository
+import com.example.premierleagueapp.ui.components.toSeason
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -46,7 +47,7 @@ class StandingsViewModel @Inject constructor(
     }
 
     private val season = competitionRepository.observeCompetition().map { competition ->
-        competition?.let { Season(it.seasonStartYear, it.seasonEndYear) }
+        competition?.toSeason()
     }
 
     val uiState: StateFlow<StandingsUiState> = combine(

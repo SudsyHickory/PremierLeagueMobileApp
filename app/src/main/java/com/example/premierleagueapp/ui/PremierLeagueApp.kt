@@ -19,7 +19,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.premierleagueapp.ui.matches.MatchesScreen
+import com.example.premierleagueapp.ui.matches.MatchesRoute
 import com.example.premierleagueapp.ui.memories.MemoriesScreen
 import com.example.premierleagueapp.ui.navigation.TopLevelDestination
 import com.example.premierleagueapp.ui.standings.StandingsRoute
@@ -45,7 +45,7 @@ fun PremierLeagueApp(
         ) {
             composable(TopLevelDestination.START.route) { StartScreen() }
             composable(TopLevelDestination.STANDINGS.route) { StandingsRoute() }
-            composable(TopLevelDestination.MATCHES.route) { MatchesScreen() }
+            composable(TopLevelDestination.MATCHES.route) { MatchesRoute() }
             composable(TopLevelDestination.MEMORIES.route) { MemoriesScreen() }
         }
     }

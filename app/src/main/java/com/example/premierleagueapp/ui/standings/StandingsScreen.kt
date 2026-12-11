@@ -39,6 +39,7 @@ import com.example.premierleagueapp.ui.components.FullScreenError
 import com.example.premierleagueapp.ui.components.LastUpdatedChip
 import com.example.premierleagueapp.ui.components.LeagueTopBar
 import com.example.premierleagueapp.ui.components.ObserveAsEvents
+import com.example.premierleagueapp.ui.components.Season
 import com.example.premierleagueapp.ui.components.refreshFailedRes
 import com.example.premierleagueapp.ui.theme.PremierLeagueAppTheme
 import java.time.Instant
