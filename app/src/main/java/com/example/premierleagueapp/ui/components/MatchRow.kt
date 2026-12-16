@@ -41,6 +41,11 @@ private val CenterWidth = 56.dp
 private val kickoffTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 
+/**
+ * Wiersz meczu: herby, nazwy drużyn i środek z wynikiem, godziną albo „przeł.”.
+ * Z [kickoffLabel] (data i godzina nad wierszem, np. na ekranie Start) środek meczu bez wyniku
+ * pokazuje „vs”, bo godzina jest już w etykiecie (decyzja 26).
+ */
 @Composable
 fun MatchRow(
     match: Match,
@@ -66,7 +71,12 @@ fun MatchRow(
             TeamBadge(team = match.homeTeam)
             Spacer(Modifier.width(8.dp))
             TeamName(match.homeTeam, TextAlign.Start, Modifier.weight(1f))
-            MatchCenter(match, zone, Modifier.padding(horizontal = 8.dp))
+            MatchCenter(
+                match = match,
+                zone = zone,
+                showVersus = kickoffLabel != null,
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
             TeamName(match.awayTeam, TextAlign.End, Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             TeamBadge(team = match.awayTeam)
@@ -88,13 +98,19 @@ private fun TeamName(team: Team, textAlign: TextAlign, modifier: Modifier = Modi
 }
 
 @Composable
-private fun MatchCenter(match: Match, zone: ZoneId, modifier: Modifier = Modifier) {
+private fun MatchCenter(
+    match: Match,
+    zone: ZoneId,
+    showVersus: Boolean,
+    modifier: Modifier = Modifier
+) {
     val homeScore = match.homeScore
     val awayScore = match.awayScore
     val hasScore = homeScore != null && awayScore != null
     val text = when {
         homeScore != null && awayScore != null -> stringResource(R.string.match_score, homeScore, awayScore)
         match.status == MatchStatus.POSTPONED -> stringResource(R.string.match_postponed)
+        showVersus -> stringResource(R.string.match_versus)
         else -> kickoffTimeFormatter.format(match.kickoff.atZone(zone))
     }
     Box(
@@ -114,16 +130,28 @@ private fun MatchCenter(match: Match, zone: ZoneId, modifier: Modifier = Modifie
     }
 }
 
+/**
+ * Karta z listą meczów oddzielonych liniami.
+ *
+ * @param kickoffLabel etykieta nad wierszem danego meczu (np. „sob 17.10 • 16:00”); `null` – bez etykiet
+ * @param footer treść pod ostatnim wierszem, oddzielona linią (np. link „Zobacz wszystkie”)
+ */
 @Composable
 fun MatchListCard(
     matches: List<Match>,
     modifier: Modifier = Modifier,
-    zone: ZoneId = ZoneId.systemDefault()
+    zone: ZoneId = ZoneId.systemDefault(),
+    kickoffLabel: ((Match) -> String)? = null,
+    footer: (@Composable () -> Unit)? = null
 ) {
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
         matches.forEachIndexed { index, match ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            MatchRow(match = match, zone = zone)
+            MatchRow(match = match, zone = zone, kickoffLabel = kickoffLabel?.invoke(match))
+        }
+        if (footer != null) {
+            if (matches.isNotEmpty()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            footer()
         }
     }
 }

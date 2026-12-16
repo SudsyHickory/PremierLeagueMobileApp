@@ -253,6 +253,8 @@ To świadome odstępstwo od Diagramu B w PDF, gdzie `Error` ma jeszcze pole `cac
 
 **Mecze (etap 4)** powtarzają ten wzorzec: `MatchesUiState.Content(matchday, totalMatchdays, days, status, isRefreshing, lastUpdated, season)` – `days` to mecze kolejki pogrupowane po dniach (`MatchDay(date, matches)`), pusta lista oznacza kolejkę bez meczów; `status` to `MatchdayStatus` (zaplanowana / w trakcie / zakończona). Akcje: `onRefresh()`, `onRetry()`, `onPreviousMatchday()`, `onNextMatchday()`. Wiersz meczu (`MatchRow`, `MatchListCard`, `MatchListCardSkeleton`) jest w `ui/components`, bo użyją go Start i szczegóły wspomnienia.
 
+**Start (etap 5)** łączy trzy repozytoria: `StartUiState.Content(currentMatchday, season, recentResults, upcoming, topStandings, isRefreshing, lastUpdated)`. `recentResults` to do trzech meczów zakończonych od najpóźniej rozegranego, `upcoming` – do trzech zaplanowanych jako `UpcomingMatch(match, localKickoff)` (lokalna data i godzina do etykiety „sob 17.10 • 16:00”), `topStandings` – pięć pierwszych drużyn tabeli ogólnej, `lastUpdated` – starszy z czasów aktualizacji meczów i tabeli. `Content` wystarczą mecze **lub** tabela; sekcja bez danych pokazuje komunikat. `refresh()` odświeża trzy repozytoria równolegle i czeka na wszystkie; błąd ligi jest ignorowany, a błąd meczów lub tabeli daje zdarzenie `StartEvent.RefreshFailed` (gdy są jakiekolwiek dane) albo stan `Error`. Akcje: `onRefresh()`, `onRetry()`; linki „Zobacz wszystkie” i „Pełna tabela” są parametrami `StartRoute` i przełączają zakładki tak jak dolny pasek. Reguły wyboru i wyliczeń są czystymi funkcjami w `StartLogic.kt` i `StartFormat.kt` (decyzje 20–26).
+
 ### 4.5 Wycinek „Tabela” – przepływ pull-to-refresh (odpowiednik Diagramu B)
 
 Ten sam wzorzec powtarzają Mecze, Start i Dziennik kibica.
@@ -294,9 +296,9 @@ app/src/
 ├── main/java/com/example/premierleagueapp/
 │   ├── ui/
 │   │   ├── theme/            motyw z Figmy
-│   │   ├── components/       wspólne: wiersz meczu, chip wieku danych, ekran błędu, szkielety, znaczek drużyny, sezon
+│   │   ├── components/       wspólne: wiersz meczu, nagłówek sekcji, chip wieku danych, ekran błędu, szkielety, znaczek drużyny, sezon
 │   │   ├── navigation/       NavHost, trasy, NavigationBar
-│   │   ├── start/            StartScreen, StartViewModel, StartUiState
+│   │   ├── start/            StartScreen, StartViewModel, StartUiState, StartLogic, StartFormat
 │   │   ├── standings/        StandingsScreen, StandingsViewModel, StandingsUiState, StandingsTable (wiersz tabeli – użyje go też Start)
 │   │   ├── matches/          MatchesScreen, MatchesViewModel, MatchesUiState, MatchdayLogic, MatchdayFormat
 │   │   └── memories/         lista, edytor, szczegóły + ViewModele
@@ -389,7 +391,7 @@ Dodatkowe korzyści:
 
 ## 8. Stan repozytorium dzisiaj
 
-Stan na 2 grudnia 2026, gałąź `feature/E4` (po etapie 4).
+Stan na 11 grudnia 2026, gałąź `feature/E5` (po etapie 5).
 
 **Co już jest:**
 
@@ -399,6 +401,7 @@ Stan na 2 grudnia 2026, gałąź `feature/E4` (po etapie 4).
 - **etap 2:** model domenowy w `domain/model`, interfejsy repozytoriów w `domain/repository`, product flavors `mock` i `prod`, fake repozytoria ligowe z danymi z makiet (`app/src/mock/…/data/fake`), moduł Hilt wariantu `mock` oraz testy fake'ów (`app/src/testMock`),
 - **etap 3:** zakładka Tabela – `StandingsViewModel` + `StandingsUiState`/`StandingsEvent`, ekran z przełącznikiem Ogółem / U siebie / Na wyjeździe, pull-to-refresh, chipem wieku danych, strefami (kolory w `LeagueColors` motywu) i legendą, wszystkie stany (szkielety, treść, odświeżanie, snackbar „Ponów”, pełny ekran błędu); komponenty wspólne w `ui/components`; zależności `lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`, `hilt-lifecycle-viewmodel-compose`; testy `StandingsViewModelTest`, `StandingZoneTest`, `UpdatedAgoTest` oraz testy UI `StandingsScreenTest` i `NavigationTest` (uruchamia `MainActivity`, bo ekrany biorą ViewModele z Hilt).
 - **etap 4:** zakładka Mecze – `MatchesViewModel` + `MatchesUiState`/`MatchesEvent`, nagłówek kolejki ze strzałkami (1–`totalMatchdays`), zakresem dat i statusem, mecze pogrupowane po dniach w lokalnej strefie czasowej (`ZoneId` z Hilt, moduł `di/TimeModule.kt`), pusta kolejka jako komunikat, wybór kolejki w `SavedStateHandle`, wszystkie stany jak w Tabeli; wspólny wiersz meczu `MatchRow` (+ `MatchListCard`, szkielety) w `ui/components`; `Season` przeniesiony do `ui/components`; czyste funkcje `MatchdayLogic.kt` i `MatchdayFormat.kt`; testy `MatchesViewModelTest`, `MatchdayLogicTest`, `MatchdayFormatTest` oraz testy UI `MatchesScreenTest` i rozszerzony `NavigationTest`.
+- **etap 5:** zakładka Start – `StartViewModel` + `StartUiState`/`StartEvent` łączące `CompetitionRepository`, `StandingsRepository` i `MatchesRepository`; podtytuł „Kolejka 8 • sezon 2026/27”, sekcje „Ostatnie wyniki”, „Najbliższe mecze” (etykieta daty nad wierszem i „vs” w środku) i „Tabela – top 5” z linkami do zakładek Mecze i Tabela; wszystkie pięć stanów z makiet, w tym szkielety i częściowy błąd odświeżania; komunikaty w pustych sekcjach. Zmiany wspólne: `MatchRow` pokazuje „vs”, gdy dostaje `kickoffLabel`, `MatchListCard` przyjmuje etykiety i stopkę, nowy `SectionHeader` (używają go też Mecze). Czyste funkcje `StartLogic.kt` i `StartFormat.kt`; testy `StartViewModelTest`, `StartLogicTest`, `StartFormatTest` oraz testy UI `StartScreenTest` i rozszerzony `NavigationTest` (linki ze Startu).
 
 **Dane w wariancie mock** ([MockData.kt](../app/src/mock/java/com/example/premierleagueapp/data/fake/MockData.kt)): tabela 20 drużyn w trzech wariantach, kolejki 7–9 (8 i trzy pierwsze mecze 9 według makiet, reszta dopisana), informacje o lidze. Zachowanie fake'ów ustawia `FakeConfig` w `MockRepositoryModule`: opóźnienie odświeżania, wymuszony błąd, start bez danych.
 
@@ -415,11 +418,11 @@ Stan na 2 grudnia 2026, gałąź `feature/E4` (po etapie 4).
 | Java | 11 |
 | Katalog wersji | [gradle/libs.versions.toml](../gradle/libs.versions.toml) |
 
-**Czego jeszcze nie ma** (względem planu): ViewModele i ekrany Start i Dziennik kibica, Retrofit/OkHttp, kotlinx.serialization, Room, Coil, Media3, usługi lokalizacji, MockK; implementacja `MemoriesRepository` (jest sam interfejs); wariant `prod` nie ma jeszcze żadnych repozytoriów; manifest nie deklaruje żadnych uprawnień (`INTERNET`, `RECORD_AUDIO`, `ACCESS_COARSE_LOCATION`); `BuildConfig` nie jest włączony i klucz API nie jest jeszcze czytany z `local.properties`.
+**Czego jeszcze nie ma** (względem planu): ViewModele i ekrany Dziennika kibica, Retrofit/OkHttp, kotlinx.serialization, Room, Coil, Media3, usługi lokalizacji, MockK; implementacja `MemoriesRepository` (jest sam interfejs); wariant `prod` nie ma jeszcze żadnych repozytoriów; manifest nie deklaruje żadnych uprawnień (`INTERNET`, `RECORD_AUDIO`, `ACCESS_COARSE_LOCATION`); `BuildConfig` nie jest włączony i klucz API nie jest jeszcze czytany z `local.properties`.
 
 **Uwaga do wariantu `prod`:** od etapu 3 ViewModele wstrzykują repozytoria ligowe, a `prod` dostaje ich implementacje dopiero w etapie 8. W tym czasie buduje się tylko wariant `mock` – w Android Studio trzeba mieć wybrany `mockDebug`.
 
-Wniosek: etapy 0–4 są zakończone, następny jest etap 5 (Start).
+Wniosek: etapy 0–5 są zakończone – część ligowa działa w całości na mockach. Następny jest etap 6 (Baza Room).
 
 ---
 
@@ -529,7 +532,7 @@ W każdym etapie poniżej **Zakres** i **Efekt** pochodzą z dokumentacji, a **K
 
 ---
 
-### Etap 5 – Wycinek 3: Start
+### Etap 5 – Wycinek 3: Start ✅
 
 **Zakres:** ViewModel łączący trzy repozytoria, sekcje podsumowania, linki do zakładek.
 
@@ -543,6 +546,8 @@ W każdym etapie poniżej **Zakres** i **Efekt** pochodzą z dokumentacji, a **K
 6. Test `StartViewModel`, w tym przypadek częściowego błędu (jedno repozytorium zawodzi).
 
 Start jest ostatnim wycinkiem ligowym celowo: łączy dane z kilku repozytoriów i korzysta z komponentów pozostałych ekranów.
+
+Szczegóły realizacji (decyzje 20–26, projekt stanu, lista testów).
 
 **Efekt / kryterium ukończenia:** kompletna część ligowa działająca na mockach.
 
@@ -678,7 +683,7 @@ Dokumentacja opisuje etapy jako kolejne kroki; strzałki pokazują tylko, co tec
 
 ## 10. Decyzje projektowe
 
-Niespójności i luki zauważone w dokumentacji, rozstrzygnięte 13 listopada 2026 (decyzje 13–19 – 2 grudnia 2026, przy etapie 4):
+Niespójności i luki zauważone w dokumentacji, rozstrzygnięte 13 listopada 2026 (decyzje 13–19 – 2 grudnia 2026, przy etapie 4; decyzje 20–26 – 11 grudnia 2026, przy etapie 5):
 
 | # | Kwestia | Decyzja | Gdzie obowiązuje |
 |---|---|---|---|
@@ -701,5 +706,12 @@ Niespójności i luki zauważone w dokumentacji, rozstrzygnięte 13 listopada 20
 | 17 | Status kolejki z makiety („zakończona”) | `MatchdayStatus` – zaplanowana / w trakcie / zakończona; mecze przełożone są pomijane | Etap 4 |
 | 18 | `Season` leżał w `ui/standings`, a potrzebują go Mecze i Start | `Season` i `Competition.toSeason()` w `ui/components` | Etapy 3–5 |
 | 19 | Odświeżanie ligi na ekranie Mecze | Jak decyzja 12: liga odświeżana razem z meczami (start `force = false`, pull-to-refresh `force = true`), jej błąd jest ignorowany; o stanie błędu decyduje `MatchesRepository` | Etap 4 |
+| 20 | Makieta Startu pokazuje jako „ostatnie wyniki” pierwsze trzy mecze kolejki 8, a nie trzy najpóźniej rozegrane | Trzy mecze `FINISHED` z najpóźniejszym `kickoff` (przy równym czasie – większe `id`), od najnowszego. Na mockach: WHU–SUN, EVE–LEE, CRY–NFO – inaczej niż na makiecie, której dane są przykładowe | Etap 5 |
+| 21 | Które mecze to „najbliższe” | Trzy mecze `SCHEDULED` z najwcześniejszym `kickoff`. Decyduje status, nie zegar (mocki z października działają zawsze); mecze `IN_PLAY` i `POSTPONED` nie trafiają do żadnej sekcji | Etap 5 |
+| 22 | Kiedy Start jest w `Content`, skoro dane pochodzą z trzech repozytoriów | `Content`, gdy są mecze lub tabela (sama liga nie wystarcza). Sekcja bez danych pokazuje komunikat w karcie, jak pusta kolejka w decyzji 13 | Etap 5 |
+| 23 | Częściowy błąd odświeżania | Trzy odświeżenia równolegle, ViewModel czeka na wszystkie. Błąd ligi ignorowany (jak decyzje 12 i 19). Błąd meczów lub tabeli: są jakiekolwiek dane → `RefreshFailed` (snackbar „Ponów”), brak danych → `Error`. Przy dwóch błędach zgłaszany jest powód meczów | Etap 5 |
+| 24 | Wiek danych przy trzech repozytoriach | Chip pokazuje najstarszy z czasów aktualizacji meczów i tabeli (pomijając `null`); czas ligi się nie liczy | Etap 5 |
+| 25 | Podtytuł Startu | „Kolejka 8 • sezon 2026/27”; bez sezonu „Kolejka 8”; bez obu „Podsumowanie ligi”; `Loading` – „Ładowanie danych…”, `Error` – „Brak danych” (jak na makietach) | Etap 5 |
+| 26 | Wiersz najbliższego meczu: data nad wierszem i „vs” w środku | `MatchRow` z `kickoffLabel` pokazuje „vs” zamiast godziny; ekran Mecze nie podaje etykiety i wygląda bez zmian. Etykietę „sob 17.10 • 16:00” formatuje ekran z `LocalDateTime` z ViewModelu (decyzja 16), z własnymi skrótami dni (pon … nd) | Etap 5 |
 
 Decyzje 3, 11 i 12 to odstępstwa od Diagramu B w PDF (decyzja 12 dodaje pole `season` i drugie repozytorium) – przy okazji aktualizacji PDF warto poprawić tam kształt `StandingsUiState`.

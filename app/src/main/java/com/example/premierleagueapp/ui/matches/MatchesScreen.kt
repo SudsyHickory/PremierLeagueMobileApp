@@ -46,6 +46,7 @@ import com.example.premierleagueapp.ui.components.MatchListCardSkeleton
 import com.example.premierleagueapp.ui.components.ObserveAsEvents
 import com.example.premierleagueapp.ui.components.PreviewMatches
 import com.example.premierleagueapp.ui.components.Season
+import com.example.premierleagueapp.ui.components.SectionHeader
 import com.example.premierleagueapp.ui.components.SkeletonBlock
 import com.example.premierleagueapp.ui.components.refreshFailedRes
 import com.example.premierleagueapp.ui.theme.PremierLeagueAppTheme
@@ -263,12 +264,7 @@ private fun matchdayDescription(content: MatchesUiState.Content): String? {
 
 @Composable
 private fun DayHeader(date: LocalDate, modifier: Modifier = Modifier) {
-    Text(
-        text = formatDayHeader(date),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(horizontal = 4.dp)
-    )
+    SectionHeader(text = formatDayHeader(date), modifier = modifier)
 }
 
 @Composable
