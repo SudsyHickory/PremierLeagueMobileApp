@@ -13,7 +13,6 @@
     <string name="matches_subtitle">Mecze</string>
     <string name="memories_subtitle">Dziennik kibica</string>
 
-    <string name="placeholder_start">Tu pojawi się podsumowanie ligi: ostatnie wyniki, najbliższe mecze i top 5 tabeli.</string>
     <string name="placeholder_memories">Tu pojawią się Twoje wspomnienia z meczów.</string>
 
     <!-- Wspólne: odświeżanie, wiek danych, błędy -->
@@ -41,6 +40,19 @@
     <string name="refresh_failed">Nie udało się odświeżyć danych</string>
     <string name="refresh_failed_rate_limited">Limit zapytań wyczerpany – spróbuj za chwilę</string>
 
+    <!-- Start -->
+    <string name="start_subtitle_matchday_season">Kolejka %1$d • sezon %2$d/%3$02d</string>
+    <string name="start_subtitle_matchday">Kolejka %1$d</string>
+    <string name="start_subtitle_no_data">Brak danych</string>
+    <string name="start_section_recent">Ostatnie wyniki</string>
+    <string name="start_section_upcoming">Najbliższe mecze</string>
+    <string name="start_section_top5">Tabela – top 5</string>
+    <string name="start_see_all">Zobacz wszystkie</string>
+    <string name="start_full_table">Pełna tabela</string>
+    <string name="start_no_results">Brak rozegranych meczów</string>
+    <string name="start_no_upcoming">Brak zaplanowanych meczów</string>
+    <string name="start_no_standings">Brak danych tabeli</string>
+
     <!-- Tabela -->
     <string name="standings_subtitle_season">Tabela • sezon %1$d/%2$02d</string>
     <string name="standings_type_total">Ogółem</string>
@@ -67,4 +79,5 @@
     <string name="matchday_empty">Brak meczów w tej kolejce</string>
     <string name="match_score">%1$d : %2$d</string>
     <string name="match_postponed">przeł.</string>
+    <string name="match_versus">vs</string>
 </resources>

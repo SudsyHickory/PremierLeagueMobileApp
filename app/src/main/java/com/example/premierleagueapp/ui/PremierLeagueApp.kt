@@ -23,7 +23,7 @@ import com.example.premierleagueapp.ui.matches.MatchesRoute
 import com.example.premierleagueapp.ui.memories.MemoriesScreen
 import com.example.premierleagueapp.ui.navigation.TopLevelDestination
 import com.example.premierleagueapp.ui.standings.StandingsRoute
-import com.example.premierleagueapp.ui.start.StartScreen
+import com.example.premierleagueapp.ui.start.StartRoute
 
 /**
  * Wspólny szkielet aplikacji: dolny pasek nawigacji i [NavHost] z czterema zakładkami.
@@ -43,7 +43,12 @@ fun PremierLeagueApp(
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
         ) {
-            composable(TopLevelDestination.START.route) { StartScreen() }
+            composable(TopLevelDestination.START.route) {
+                StartRoute(
+                    onSeeAllMatches = { navController.navigateToTopLevel(TopLevelDestination.MATCHES) },
+                    onSeeFullTable = { navController.navigateToTopLevel(TopLevelDestination.STANDINGS) }
+                )
+            }
             composable(TopLevelDestination.STANDINGS.route) { StandingsRoute() }
             composable(TopLevelDestination.MATCHES.route) { MatchesRoute() }
             composable(TopLevelDestination.MEMORIES.route) { MemoriesScreen() }
