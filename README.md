@@ -2,7 +2,7 @@
 
 Natywna aplikacja na Androida (Kotlin, Jetpack Compose) dla kibiców angielskiej Premier League. Łączy aktualne informacje o lidze (wyniki, terminarz, tabela) z osobistym **Dziennikiem kibica**, w którym użytkownik zapisuje wspomnienia z obejrzanych meczów – ze zdjęciami, filmami, notatką głosową i lokalizacją.
 
-> **Status:** Etap 5 – Start na mockach (zakończony) – cała część ligowa działa na danych testowych; następny: Etap 6 – Baza Room. Implementacja przebiega w pionowych wycinkach (vertical slices).
+> **Status:** Etap 6 – Baza Room (zakończony) – baza na wspomnienia z Dziennika kibica jest gotowa, a jej schemat wyeksportowany; następny: Etap 7a – Dziennik kibica: lista i zdjęcia. Implementacja przebiega w pionowych wycinkach (vertical slices).
 >
 > 📄 **Pełna dokumentacja projektu:** [Premier_League_App_opis_projektu.pdf](Premier_League_App_opis_projektu.pdf) – opis funkcji, wszystkie ekrany i ich stany, plan implementacji, podejście offline-first, strategia mocków, technologie oraz diagramy architektury MVVM.
 
