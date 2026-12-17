@@ -1,0 +1,236 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "ad7ee0d2a88586eace7479b3898a4a06",
+    "entities": [
+      {
+        "tableName": "memories",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `created_at` INTEGER NOT NULL, `voice_note_path` TEXT, `voice_note_duration_ms` INTEGER, `address` TEXT, `latitude` REAL, `longitude` REAL, `match_id` INTEGER NOT NULL, `match_matchday` INTEGER NOT NULL, `match_kickoff` INTEGER NOT NULL, `match_status` TEXT NOT NULL, `match_home_score` INTEGER, `match_away_score` INTEGER, `match_home_id` INTEGER NOT NULL, `match_home_name` TEXT NOT NULL, `match_home_short_name` TEXT NOT NULL, `match_home_tla` TEXT NOT NULL, `match_home_crest_url` TEXT, `match_away_id` INTEGER NOT NULL, `match_away_name` TEXT NOT NULL, `match_away_short_name` TEXT NOT NULL, `match_away_tla` TEXT NOT NULL, `match_away_crest_url` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "created_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "voiceNotePath",
+            "columnName": "voice_note_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "voiceNoteDurationMs",
+            "columnName": "voice_note_duration_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "address",
+            "columnName": "address",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "match.id",
+            "columnName": "match_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.matchday",
+            "columnName": "match_matchday",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.kickoff",
+            "columnName": "match_kickoff",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.status",
+            "columnName": "match_status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.homeScore",
+            "columnName": "match_home_score",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "match.awayScore",
+            "columnName": "match_away_score",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "match.homeTeam.id",
+            "columnName": "match_home_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.homeTeam.name",
+            "columnName": "match_home_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.homeTeam.shortName",
+            "columnName": "match_home_short_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.homeTeam.tla",
+            "columnName": "match_home_tla",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.homeTeam.crestUrl",
+            "columnName": "match_home_crest_url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "match.awayTeam.id",
+            "columnName": "match_away_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.awayTeam.name",
+            "columnName": "match_away_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.awayTeam.shortName",
+            "columnName": "match_away_short_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.awayTeam.tla",
+            "columnName": "match_away_tla",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "match.awayTeam.crestUrl",
+            "columnName": "match_away_crest_url",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_memories_match_id",
+            "unique": false,
+            "columnNames": [
+              "match_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_memories_match_id` ON `${TABLE_NAME}` (`match_id`)"
+          }
+        ]
+      },
+      {
+        "tableName": "memory_media",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `memory_id` INTEGER NOT NULL, `position` INTEGER NOT NULL, `type` TEXT NOT NULL, `path` TEXT NOT NULL, `duration_ms` INTEGER, FOREIGN KEY(`memory_id`) REFERENCES `memories`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "memoryId",
+            "columnName": "memory_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "path",
+            "columnName": "path",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationMs",
+            "columnName": "duration_ms",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_memory_media_memory_id",
+            "unique": false,
+            "columnNames": [
+              "memory_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_memory_media_memory_id` ON `${TABLE_NAME}` (`memory_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "memories",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "memory_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ad7ee0d2a88586eace7479b3898a4a06')"
+    ]
+  }
+}

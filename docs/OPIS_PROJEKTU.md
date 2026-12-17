@@ -391,7 +391,7 @@ Dodatkowe korzyści:
 
 ## 8. Stan repozytorium dzisiaj
 
-Stan na 11 grudnia 2026, gałąź `feature/E5` (po etapie 5).
+Stan na 16 grudnia 2026, gałąź `feature/E6` (po etapie 6).
 
 **Co już jest:**
 
@@ -402,6 +402,7 @@ Stan na 11 grudnia 2026, gałąź `feature/E5` (po etapie 5).
 - **etap 3:** zakładka Tabela – `StandingsViewModel` + `StandingsUiState`/`StandingsEvent`, ekran z przełącznikiem Ogółem / U siebie / Na wyjeździe, pull-to-refresh, chipem wieku danych, strefami (kolory w `LeagueColors` motywu) i legendą, wszystkie stany (szkielety, treść, odświeżanie, snackbar „Ponów”, pełny ekran błędu); komponenty wspólne w `ui/components`; zależności `lifecycle-runtime-compose`, `lifecycle-viewmodel-compose`, `hilt-lifecycle-viewmodel-compose`; testy `StandingsViewModelTest`, `StandingZoneTest`, `UpdatedAgoTest` oraz testy UI `StandingsScreenTest` i `NavigationTest` (uruchamia `MainActivity`, bo ekrany biorą ViewModele z Hilt).
 - **etap 4:** zakładka Mecze – `MatchesViewModel` + `MatchesUiState`/`MatchesEvent`, nagłówek kolejki ze strzałkami (1–`totalMatchdays`), zakresem dat i statusem, mecze pogrupowane po dniach w lokalnej strefie czasowej (`ZoneId` z Hilt, moduł `di/TimeModule.kt`), pusta kolejka jako komunikat, wybór kolejki w `SavedStateHandle`, wszystkie stany jak w Tabeli; wspólny wiersz meczu `MatchRow` (+ `MatchListCard`, szkielety) w `ui/components`; `Season` przeniesiony do `ui/components`; czyste funkcje `MatchdayLogic.kt` i `MatchdayFormat.kt`; testy `MatchesViewModelTest`, `MatchdayLogicTest`, `MatchdayFormatTest` oraz testy UI `MatchesScreenTest` i rozszerzony `NavigationTest`.
 - **etap 5:** zakładka Start – `StartViewModel` + `StartUiState`/`StartEvent` łączące `CompetitionRepository`, `StandingsRepository` i `MatchesRepository`; podtytuł „Kolejka 8 • sezon 2026/27”, sekcje „Ostatnie wyniki”, „Najbliższe mecze” (etykieta daty nad wierszem i „vs” w środku) i „Tabela – top 5” z linkami do zakładek Mecze i Tabela; wszystkie pięć stanów z makiet, w tym szkielety i częściowy błąd odświeżania; komunikaty w pustych sekcjach. Zmiany wspólne: `MatchRow` pokazuje „vs”, gdy dostaje `kickoffLabel`, `MatchListCard` przyjmuje etykiety i stopkę, nowy `SectionHeader` (używają go też Mecze). Czyste funkcje `StartLogic.kt` i `StartFormat.kt`; testy `StartViewModelTest`, `StartLogicTest`, `StartFormatTest` oraz testy UI `StartScreenTest` i rozszerzony `NavigationTest` (linki ze Startu).
+- **etap 6:** baza Room 2.8.5 w `data/local` (zestaw `main`): `AppDatabase` w wersji 1 (plik `app.db`), encje `MemoryEntity` (tabela `memories`, kopia meczu jako `@Embedded` z kolumnami `match_*`) i `MemoryMediaEntity` (tabela `memory_media`, klucz obcy z `CASCADE`, kolumna `position`), `MemoryWithMedia` (`@Relation`), `Converters` (`Instant` ↔ epoch ms), `MemoryDao` (`observeAll()`, `observeById()`, `getById()`, transakcyjne `save()`, `delete()`) i mappery `MemoryMappers.kt`; moduł Hilt `di/DatabaseModule.kt`; plugin Room eksportuje schemat do [app/schemas](../app/schemas/) (wersja 1 w repozytorium). Testy `MemoryMappersTest`, `ConvertersTest` (JVM) i `MemoryDaoTest` (instrumentalny, baza w pamięci). Implementacja `MemoriesRepository` i UI dziennika – w etapie 7a (decyzja 32).
 
 **Dane w wariancie mock** ([MockData.kt](../app/src/mock/java/com/example/premierleagueapp/data/fake/MockData.kt)): tabela 20 drużyn w trzech wariantach, kolejki 7–9 (8 i trzy pierwsze mecze 9 według makiet, reszta dopisana), informacje o lidze. Zachowanie fake'ów ustawia `FakeConfig` w `MockRepositoryModule`: opóźnienie odświeżania, wymuszony błąd, start bez danych.
 
@@ -413,16 +414,17 @@ Stan na 11 grudnia 2026, gałąź `feature/E5` (po etapie 5).
 | Gradle (wrapper) | 9.6.0 |
 | Kotlin | 2.2.10 |
 | Compose BOM | 2026.02.01 |
+| Room | 2.8.5 (KSP + plugin `androidx.room`) |
 | `compileSdk` / `targetSdk` | 37 |
 | `minSdk` | 26 |
 | Java | 11 |
 | Katalog wersji | [gradle/libs.versions.toml](../gradle/libs.versions.toml) |
 
-**Czego jeszcze nie ma** (względem planu): ViewModele i ekrany Dziennika kibica, Retrofit/OkHttp, kotlinx.serialization, Room, Coil, Media3, usługi lokalizacji, MockK; implementacja `MemoriesRepository` (jest sam interfejs); wariant `prod` nie ma jeszcze żadnych repozytoriów; manifest nie deklaruje żadnych uprawnień (`INTERNET`, `RECORD_AUDIO`, `ACCESS_COARSE_LOCATION`); `BuildConfig` nie jest włączony i klucz API nie jest jeszcze czytany z `local.properties`.
+**Czego jeszcze nie ma** (względem planu): ViewModele i ekrany Dziennika kibica, Retrofit/OkHttp, kotlinx.serialization, tabele cache ligowego w Room, Coil, Media3, usługi lokalizacji, MockK; implementacja `MemoriesRepository` (jest sam interfejs, baza i DAO są gotowe); wariant `prod` nie ma jeszcze żadnych repozytoriów; manifest nie deklaruje żadnych uprawnień (`INTERNET`, `RECORD_AUDIO`, `ACCESS_COARSE_LOCATION`); `BuildConfig` nie jest włączony i klucz API nie jest jeszcze czytany z `local.properties`.
 
 **Uwaga do wariantu `prod`:** od etapu 3 ViewModele wstrzykują repozytoria ligowe, a `prod` dostaje ich implementacje dopiero w etapie 8. W tym czasie buduje się tylko wariant `mock` – w Android Studio trzeba mieć wybrany `mockDebug`.
 
-Wniosek: etapy 0–5 są zakończone – część ligowa działa w całości na mockach. Następny jest etap 6 (Baza Room).
+Wniosek: etapy 0–6 są zakończone – część ligowa działa w całości na mockach, a baza na dane użytkownika jest gotowa. Następny jest etap 7a (Dziennik kibica: lista i zdjęcia).
 
 ---
 
@@ -553,7 +555,7 @@ Szczegóły realizacji (decyzje 20–26, projekt stanu, lista testów).
 
 ---
 
-### Etap 6 – Baza Room
+### Etap 6 – Baza Room ✅
 
 **Zakres:** konfiguracja bazy z eksportem schematu, encje wspomnień (relacja 1:N z multimediami), DAO.
 
@@ -566,6 +568,16 @@ Szczegóły realizacji (decyzje 20–26, projekt stanu, lista testów).
 5. Moduł Hilt dostarczający bazę i DAO – w zestawie `main`, bo dziennik działa w obu wariantach.
 
 Kopia danych meczu jest zapisywana raz, przy tworzeniu wpisu, i później się nie zmienia. Dzięki temu wspomnienie pozostaje czytelne także wtedy, gdy cache ligowy jest pusty, a szczegóły wpisu nie zależą od repozytorium meczów (decyzja 5 w rozdziale 10).
+
+**Realizacja** (decyzje 27–32):
+
+| Tabela | Kolumny |
+|---|---|
+| `memories` | `id`, `created_at`, `voice_note_path`, `voice_note_duration_ms`, `address`, `latitude`, `longitude`, kopia meczu: `match_id` (indeks, nieunikalny), `match_matchday`, `match_kickoff`, `match_status`, `match_home_score`, `match_away_score`, `match_home_*` i `match_away_*` (`id`, `name`, `short_name`, `tla`, `crest_url`) |
+| `memory_media` | `id`, `memory_id` (klucz obcy → `memories.id`, `ON DELETE CASCADE`, indeks), `position`, `type`, `path`, `duration_ms` |
+
+- `MemoryDao.save(memory, media)` w jednej transakcji: nowy wpis (`id == 0`) – `INSERT`; istniejący – `UPDATE` (gdy wpisu nie ma – `IllegalArgumentException` i wycofanie zmian), usunięcie starych multimediów i wstawienie nowych w podanej kolejności.
+- Plik bazy nie powstaje jeszcze na urządzeniu – baza otwiera się przy pierwszym użyciu DAO, czyli od etapu 7a. Do tego czasu bazę sprawdza `MemoryDaoTest`.
 
 **Efekt / kryterium ukończenia:** trwałe miejsce na dane użytkownika; schemat w wersji 1 jest wyeksportowany i zapisany w repozytorium.
 
@@ -683,7 +695,7 @@ Dokumentacja opisuje etapy jako kolejne kroki; strzałki pokazują tylko, co tec
 
 ## 10. Decyzje projektowe
 
-Niespójności i luki zauważone w dokumentacji, rozstrzygnięte 13 listopada 2026 (decyzje 13–19 – 2 grudnia 2026, przy etapie 4; decyzje 20–26 – 11 grudnia 2026, przy etapie 5):
+Niespójności i luki zauważone w dokumentacji, rozstrzygnięte 13 listopada 2026 (decyzje 13–19 – 2 grudnia 2026, przy etapie 4; decyzje 20–26 – 11 grudnia 2026, przy etapie 5; decyzje 27–32 – 16 grudnia 2026, przy etapie 6):
 
 | # | Kwestia | Decyzja | Gdzie obowiązuje |
 |---|---|---|---|
@@ -713,5 +725,11 @@ Niespójności i luki zauważone w dokumentacji, rozstrzygnięte 13 listopada 20
 | 24 | Wiek danych przy trzech repozytoriach | Chip pokazuje najstarszy z czasów aktualizacji meczów i tabeli (pomijając `null`); czas ligi się nie liczy | Etap 5 |
 | 25 | Podtytuł Startu | „Kolejka 8 • sezon 2026/27”; bez sezonu „Kolejka 8”; bez obu „Podsumowanie ligi”; `Loading` – „Ładowanie danych…”, `Error` – „Brak danych” (jak na makietach) | Etap 5 |
 | 26 | Wiersz najbliższego meczu: data nad wierszem i „vs” w środku | `MatchRow` z `kickoffLabel` pokazuje „vs” zamiast godziny; ekran Mecze nie podaje etykiety i wygląda bez zmian. Etykietę „sob 17.10 • 16:00” formatuje ekran z `LocalDateTime` z ViewModelu (decyzja 16), z własnymi skrótami dni (pon … nd) | Etap 5 |
+| 27 | Jak zapisać kopię meczu (decyzje 5 i 9) w tabeli | `@Embedded` w `MemoryEntity` z prefiksami: `match_*`, a drużyny `match_home_*` i `match_away_*`; nazwy kolumn w snake_case. Brak klucza obcego do danych ligowych – tabele cache z etapu 9 nie dotykają wspomnień | Etapy 6, 9 |
+| 28 | `@Relation` nie gwarantuje kolejności multimediów, a od niej zależą galeria („1 / 5”) i miniatura na liście | Kolumna `position` w `memory_media`; mapper nadaje ją z indeksu listy i sortuje po niej przy odczycie | Etapy 6, 7a |
+| 29 | Zapis typów, których SQLite nie zna | `Instant` jako epoch ms (precyzja poniżej milisekundy jest tracona); enumy (`MatchStatus`, `MediaType`) po nazwie – zmiana nazwy stałej wymaga migracji | Etap 6 |
+| 30 | Czy do jednego meczu może być kilka wspomnień | Tak – indeks na `match_id` nie jest unikalny | Etapy 6, 7a |
+| 31 | Jak zapisywać wpis razem z multimediami | Nigdy `OnConflictStrategy.REPLACE` na wierszu wspomnienia (w SQLite to DELETE + INSERT, które przez `CASCADE` skasowałoby multimedia). `MemoryDao.save()` to jedna transakcja: `INSERT` albo `UPDATE` wpisu, a lista multimediów jest wymieniana w całości – po edycji multimedia dostają nowe `id` | Etapy 6, 7a |
+| 32 | Czy `MemoriesRepositoryImpl` powstaje razem z bazą | Nie – zostaje w etapie 7a razem z `MediaStorage`, bo usuwanie wpisu musi usuwać też pliki. Etap 6 dostarcza bazę, DAO, mappery i moduł Hilt; UI się nie zmienia | Etapy 6, 7a |
 
 Decyzje 3, 11 i 12 to odstępstwa od Diagramu B w PDF (decyzja 12 dodaje pole `season` i drugie repozytorium) – przy okazji aktualizacji PDF warto poprawić tam kształt `StandingsUiState`.
